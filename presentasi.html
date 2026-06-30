@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentasi — DSS Prediksi Risiko Drop Out Mahasiswa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ============================================
+           SLIDE PRESENTATION — DESIGN SYSTEM
+           ============================================ */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-dark: #0a0e1a;
+            --bg-slide: #0f1628;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --bg-card-hover: rgba(255, 255, 255, 0.07);
+            --text-white: #f1f5f9;
+            --text-muted: #8892b0;
+            --text-dim: #5a6380;
+            --accent: #818cf8;
+            --accent-bright: #a5b4fc;
+            --accent-glow: rgba(129, 140, 248, 0.15);
+            --success: #34d399;
+            --success-bg: rgba(52, 211, 153, 0.12);
+            --warning: #fbbf24;
+            --warning-bg: rgba(251, 191, 36, 0.12);
+            --danger: #f87171;
+            --danger-bg: rgba(248, 113, 113, 0.12);
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-hero: linear-gradient(160deg, #0f1628 0%, #1a1145 40%, #0f1628 100%);
+            --border: rgba(255, 255, 255, 0.06);
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius: 16px;
+            --radius-sm: 8px;
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: var(--font-sans);
+            background: var(--bg-dark);
+            color: var(--text-white);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ============================================
+           SLIDE CONTAINER & NAVIGATION
+           ============================================ */
+        .slides-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 80px;
+            opacity: 0;
+            transform: translateX(60px);
+            pointer-events: none;
+            transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .slide.exit-left {
+            opacity: 0;
+            transform: translateX(-60px);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--gradient-1);
+            z-index: 1000;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 12px rgba(102, 126, 234, 0.5);
+        }
+
+        /* Slide Counter */
+        .slide-counter {
+            position: fixed;
+            bottom: 24px;
+            right: 32px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            z-index: 100;
+            font-family: var(--font-mono);
+            letter-spacing: 0.05em;
+        }
+
+        /* Navigation Buttons */
+        .nav-controls {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-white);
+            border-color: var(--accent);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .nav-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Fullscreen button */
+        .fullscreen-btn {
+            position: fixed;
+            bottom: 24px;
+            left: 32px;
+            z-index: 100;
+        }
+
+        /* Slide dot indicators */
+        .dot-indicators {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            z-index: 100;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-dim);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .dot.active {
+            background: var(--accent);
+            box-shadow: 0 0 8px rgba(129, 140, 248, 0.5);
+            transform: scale(1.3);
+        }
+
+        /* ============================================
+           SLIDE CONTENT LAYOUTS
+           ============================================ */
+        .slide-inner {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .slide-inner.center {
+            align-items: center;
+            text-align: center;
+        }
+
+        .slide-inner.two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        /* ============================================
+           TYPOGRAPHY
+           ============================================ */
+        .slide-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 99px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(129, 140, 248, 0.2);
+            margin-bottom: 0.5rem;
+        }
+
+        .slide-tag .tag-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        h1.hero-title {
+            font-size: 3.2rem;
+            font-weight: 900;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #f1f5f9 0%, #818cf8 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h1.slide-title {
+            font-size: 2.4rem;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            color: var(--text-white);
+        }
+
+        h2.section-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-white);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            max-width: 680px;
+        }
+
+        .subtitle.center {
+            margin: 0 auto;
+        }
+
+        .small-text {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        .highlight {
+            color: var(--accent-bright);
+            font-weight: 700;
+        }
+
+        .text-success {
+            color: var(--success);
+        }
+
+        .text-warning {
+            color: var(--warning);
+        }
+
+        .text-danger {
+            color: var(--danger);
+        }
+
+        /* ============================================
+           CARDS & COMPONENTS
+           ============================================ */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(129, 140, 248, 0.15);
+        }
+
+        .glass-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .glass-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .cards-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .cards-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .icon-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .icon-badge.purple {
+            background: var(--accent-glow);
+        }
+
+        .icon-badge.green {
+            background: var(--success-bg);
+        }
+
+        .icon-badge.red {
+            background: var(--danger-bg);
+        }
+
+        .icon-badge.yellow {
+            background: var(--warning-bg);
+        }
+
+        .icon-badge.blue {
+            background: rgba(79, 172, 254, 0.12);
+        }
+
+        /* Big number */
+        .big-number {
+            font-size: 2.8rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+            font-family: var(--font-mono);
+        }
+
+        /* Screenshot */
+        .screenshot-frame {
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        .screenshot-frame img {
+            width: 100%;
+            display: block;
+        }
+
+        /* Code block */
+        .code-block {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1.25rem 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            line-height: 1.65;
+            color: #c9d1d9;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .code-block .keyword {
+            color: #ff7b72;
+        }
+
+        .code-block .string {
+            color: #a5d6ff;
+        }
+
+        .code-block .comment {
+            color: #5a6380;
+            font-style: italic;
+        }
+
+        .code-block .number {
+            color: #79c0ff;
+        }
+
+        .code-block .func {
+            color: #d2a8ff;
+        }
+
+        /* Flowchart */
+        .flow-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .flow-step {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem 1.25rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            min-width: 130px;
+            transition: all 0.3s ease;
+        }
+
+        .flow-step:hover {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        .flow-step .step-num {
+            font-size: 0.65rem;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        .flow-arrow {
+            color: var(--text-dim);
+            font-size: 1.2rem;
+        }
+
+        /* Team Member Card */
+        .team-card {
+            text-align: center;
+            padding: 1.5rem 1rem;
+        }
+
+        .team-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 0.75rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: var(--bg-card);
+        }
+
+        .team-card .name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .team-card .role {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .team-card .nim {
+            font-size: 0.7rem;
+            color: var(--accent);
+            font-family: var(--font-mono);
+            margin-top: 4px;
+        }
+
+        /* Feature List */
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        .feature-list li .bullet {
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            border-radius: 6px;
+            background: var(--accent-glow);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .feature-list li strong {
+            color: var(--text-white);
+        }
+
+        /* Table */
+        .mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .mini-table th {
+            text-align: left;
+            padding: 0.6rem 0.8rem;
+            color: var(--text-dim);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .mini-table td {
+            padding: 0.6rem 0.8rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .mini-table td:first-child {
+            color: var(--text-white);
+            font-weight: 600;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 99px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .badge.success {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .badge.warning {
+            background: var(--warning-bg);
+            color: var(--warning);
+        }
+
+        .badge.danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        /* Decorative */
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .glow-orb.purple {
+            width: 300px;
+            height: 300px;
+            background: #7c3aed;
+            top: -80px;
+            right: -60px;
+        }
+
+        .glow-orb.blue {
+            width: 250px;
+            height: 250px;
+            background: #3b82f6;
+            bottom: -60px;
+            left: -40px;
+        }
+
+        .glow-orb.pink {
+            width: 200px;
+            height: 200px;
+            background: #ec4899;
+            top: 40%;
+            right: 10%;
+        }
+
+        /* Separator */
+        .sep {
+            width: 60px;
+            height: 3px;
+            background: var(--gradient-1);
+            border-radius: 99px;
+        }
+
+        .sep.center {
+            margin: 0 auto;
+        }
+
+        /* Architecture diagram */
+        .arch-layer {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .arch-layer .layer-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            min-width: 80px;
+        }
+
+        .arch-layer .layer-items {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .arch-layer .layer-items span {
+            padding: 4px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .arch-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .arch-connector {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 1rem;
+            padding: 2px 0;
+        }
+
+        /* Keyboard hints */
+        .kb-hints {
+            position: fixed;
+            bottom: 24px;
+            right: 120px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .kbd {
+            display: inline-flex;
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        /* ============================================
+           HERO SLIDE SPECIFIC
+           ============================================ */
+        .slide.hero-slide {
+            background: var(--gradient-hero);
+        }
+
+        .hero-badge-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .hero-badge {
+            padding: 5px 14px;
+            border-radius: 99px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* ============================================
+           THANK YOU SLIDE
+           ============================================ */
+        .thankyou-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 0 40px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Print styles */
+        @media print {
+            .slide {
+                position: relative;
+                page-break-after: always;
+                opacity: 1;
+                transform: none;
+                pointer-events: auto;
+                height: 100vh;
+            }
+
+            .nav-controls,
+            .slide-counter,
+            .progress-bar,
+            .dot-indicators,
+            .fullscreen-btn,
+            .kb-hints {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Slide Counter -->
+    <div class="slide-counter" id="slideCounter">01 / 12</div>
+
+    <!-- Dot Indicators -->
+    <div class="dot-indicators" id="dotIndicators"></div>
+
+    <!-- Navigation -->
+    <div class="nav-controls">
+        <button class="nav-btn" id="btnPrev" title="Slide Sebelumnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6" />
+            </svg>
+        </button>
+        <button class="nav-btn" id="btnNext" title="Slide Berikutnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18l6-6-6-6" />
+            </svg>
+        </button>
+    </div>
+
+    <button class="nav-btn fullscreen-btn" id="btnFullscreen" title="Fullscreen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" />
+        </svg>
+    </button>
+
+    <div class="kb-hints">
+        <span class="kbd">←</span>
+        <span class="kbd">→</span>
+        <span style="font-size:0.65rem; color: var(--text-dim);">navigasi</span>
+    </div>
+
+    <!-- =========================================
+         SLIDES START
+         ========================================= -->
+    <div class="slides-wrapper">
+
+        <!-- ===== SLIDE 1: COVER / HERO ===== -->
+        <div class="slide hero-slide active" data-slide="0">
+            <div class="glow-orb purple"></div>
+            <div class="glow-orb blue"></div>
+            <div class="slide-inner center">
+                <div class="slide-tag">
+                    <span class="tag-dot"></span>
+                    Presentasi Proyek Sistem Pendukung Keputusan
+                </div>
+                <h1 class="hero-title">Decision Support System<br>Prediksi Risiko Drop Out<br>Mahasiswa</h1>
+                <p class="subtitle center">Menggunakan Algoritma <strong>Decision Tree</strong> untuk memprediksi
+                    probabilitas mahasiswa mengalami putus studi berdasarkan data akademik dan finansial.</p>
+                <div class="hero-badge-row">
+                    <span class="hero-badge">🎓 Machine Learning</span>
+                    <span class="hero-badge">📊 Decision Tree</span>
+                    <span class="hero-badge">🌐 Web Application</span>
+                    <span class="hero-badge">📈 87.23% Akurasi</span>
+                </div>
+                <!-- <p class="small-text" style="margin-top: 2rem;">Mata Kuliah: <strong style="color:var(--text-white);">[Nama Mata Kuliah]</strong> &nbsp;|&nbsp; Semester [X] — Tahun Akademik 2025/2026</p> -->
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 2: ANGGOTA KELOMPOK ===== -->
+        <div class="slide" data-slide="1">
+            <div class="glow-orb pink"></div>
+            <div class="slide-inner center">
+                <div class="slide-tag">
+                    <span class="tag-dot"></span>
+                    Kelompok 2
+                </div>
+                <h1 class="slide-title">Anggota Kelompok</h1>
+                <p class="subtitle center">Tim pengembang DSS Prediksi Risiko Drop Out Mahasiswa</p>
+                <div class="sep center" style="margin: 0.5rem auto;"></div>
+                <div class="cards-grid-4" style="margin-top: 1rem;">
+                    <div class="glass-card team-card">
+                        <img class="team-avatar" src="Baihaqi.webp" alt="Habib Baihaqi Arrozaq">
+                        <div class="name">Habib Baihaqi Arrozaq</div>
+                        <div class="role">Anggota</div>
+                        <div class="nim">NIM: 32602200070</div>
+                    </div>
+                    <div class="glass-card team-card">
+                        <img class="team-avatar" src="Nicho-Aditya.webp" alt="Nicho Aditya Yudhistira">
+                        <div class="name">Nicho Aditya Yudhistira</div>
+                        <div class="role">Anggota</div>
+                        <div class="nim">NIM: 32602200112</div>
+                    </div>
+                    <div class="glass-card team-card">
+                        <img class="team-avatar" src="Andika.webp" alt="Andika Arif Sofyan">
+                        <div class="name">Andika Arif Sofyan</div>
+                        <div class="role">Anggota</div>
+                        <div class="nim">NIM: 32602200041</div>
+                    </div>
+                    <div class="glass-card team-card">
+                        <img class="team-avatar" src="Achmad-Roychan.webp" alt="Achmad Roychan">
+                        <div class="name">Achmad Roychan</div>
+                        <div class="role">Anggota</div>
+                        <div class="nim">NIM: 32602200027</div>
+                    </div>
+                </div>
+                <p class="small-text" style="margin-top: 1rem;">Dosen Pengampu: <strong
+                        style="color:var(--text-white);">Fahmi Anhar. Cholid, ST., M.Kom</strong></p>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 3: LATAR BELAKANG ===== -->
+        <div class="slide" data-slide="2">
+            <div class="slide-inner">
+                <div>
+                    <div class="slide-tag">
+                        <span class="tag-dot"></span>
+                        Latar Belakang
+                    </div>
+                    <h1 class="slide-title">Mengapa DSS Drop Out<br>Mahasiswa Penting?</h1>
+                </div>
+                <div class="cards-grid">
+                    <div class="glass-card">
+                        <div class="icon-badge red">⚠️</div>
+                        <h3>Masalah Kritis</h3>
+                        <p>Tingkat drop out mahasiswa yang tinggi merupakan permasalahan serius bagi institusi
+                            pendidikan, berdampak pada akreditasi dan reputasi kampus.</p>
+                    </div>
+                    <div class="glass-card">
+                        <div class="icon-badge yellow">⏰</div>
+                        <h3>Deteksi Terlambat</h3>
+                        <p>Umumnya indikasi drop out baru terdeteksi saat mahasiswa sudah tidak aktif. Diperlukan sistem
+                            peringatan dini (early warning) yang proaktif.</p>
+                    </div>
+                    <div class="glass-card">
+                        <div class="icon-badge green">💡</div>
+                        <h3>Solusi Data-Driven</h3>
+                        <p>Dengan memanfaatkan Machine Learning, kita dapat menganalisis pola data historis untuk
+                            memprediksi risiko dan memberikan rekomendasi intervensi tepat waktu.</p>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-top: 0.5rem;">
+                    <p style="text-align:center; font-size: 0.9rem;"><strong
+                            style="color:var(--accent-bright);">Tujuan:</strong> <span
+                            style="color:var(--text-muted);">Membangun Sistem Pendukung Keputusan (DSS) berbasis web
+                            yang mampu memprediksi risiko drop out mahasiswa menggunakan algoritma Decision Tree dan
+                            memberikan rekomendasi tindakan penanganan.</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 4: DATASET ===== -->
+        <div class="slide" data-slide="3">
+            <div class="slide-inner">
+                <div>
+                    <div class="slide-tag">
+                        <span class="tag-dot"></span>
+                        Dataset & Preprocessing
+                    </div>
+                    <h1 class="slide-title">Sumber Data & Pemrosesan</h1>
+                </div>
+                <div class="cards-grid-2">
+                    <div>
+                        <div class="glass-card" style="margin-bottom: 1rem;">
+                            <div class="icon-badge blue">📁</div>
+                            <h3>Dataset UCI Machine Learning</h3>
+                            <p>Menggunakan dataset <em>"Predict Students' Dropout and Academic Success"</em> dari UCI ML
+                                Repository dengan <strong style="color:var(--text-white);">4.424 data</strong>
+                                mahasiswa.</p>
+                        </div>
+                        <div class="glass-card">
+                            <h3 style="margin-bottom: 0.75rem;">Fitur yang Digunakan (5 Input)</h3>
+                            <table class="mini-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fitur</th>
+                                        <th>Deskripsi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>IPK</td>
+                                        <td>Indeks Prestasi Kumulatif (0-4)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Unit Lulus</td>
+                                        <td>Unit MK yang lulus semester 2</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Status SPP</td>
+                                        <td>Lunas (1) / Menunggak (0)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Beasiswa</td>
+                                        <td>Penerima (1) / Tidak (0)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Umur</td>
+                                        <td>Umur saat mendaftar</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="glass-card" style="margin-bottom: 1rem;">
+                            <h3 style="margin-bottom: 0.75rem;">Preprocessing Pipeline</h3>
+                            <ul class="feature-list">
+                                <li>
+                                    <span class="bullet">1</span>
+                                    <span><strong>Feature Engineering:</strong> IPK dihitung dari grade semester 2
+                                        (skala 0-20 → 0-4)</span>
+                                </li>
+                                <li>
+                                    <span class="bullet">2</span>
+                                    <span><strong>Target Encoding:</strong> Dropout = 1, Graduate/Enrolled = 0</span>
+                                </li>
+                                <li>
+                                    <span class="bullet">3</span>
+                                    <span><strong>Train-Test Split:</strong> 80% training, 20% testing
+                                        (stratified)</span>
+                                </li>
+                                <li>
+                                    <span class="bullet">4</span>
+                                    <span><strong>Model Training:</strong> Decision Tree (max depth = 4)</span>
+                                </li>
+                                <li>
+                                    <span class="bullet">5</span>
+                                    <span><strong>Export:</strong> Auto-generate rules ke JavaScript</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="glass-card" style="text-align:center;">
+                            <div class="big-number text-success">87.23%</div>
+                            <p><strong>Akurasi Model</strong> pada data testing</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 5: METODE DECISION TREE ===== -->
+        <div class="slide" data-slide="4">
+            <div class="slide-inner">
+                <div>
+                    <div class="slide-tag">
+                        <span class="tag-dot"></span>
+                        Metode & Algoritma
+                    </div>
+                    <h1 class="slide-title">Algoritma Decision Tree</h1>
+                </div>
+                <div class="cards-grid-2">
+                    <div>
+                        <div class="glass-card" style="margin-bottom: 1rem;">
+                            <h3>Mengapa Decision Tree?</h3>
+                            <ul class="feature-list" style="margin-top: 0.75rem;">
+                                <li>
+                                    <span class="bullet">✓</span>
+                                    <span><strong>Interpretable:</strong> Aturan keputusan mudah dipahami dan
+                                        divisualisasikan</span>
+                                </li>
+                                <li>
+                                    <span class="bullet">✓</span>
+                                    <span><strong>Explainable:</strong> Setiap prediksi bisa ditelusuri jalur
+                                        logikanya</span>
+                                </li>
+                                <li>
+                                    <span class="bullet">✓</span>
+                                    <span><strong>Exportable:</strong> Pohon keputusan bisa langsung diekspor ke kode
+                                        JavaScript</span>
+                                </li>
+                                <li>
+                                    <span class="bullet">✓</span>
+                                    <span><strong>Performa Baik:</strong> 87.23% akurasi cukup tinggi untuk DSS</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="glass-card">
+                            <h3>Tambahan: Hard Rule Kehadiran</h3>
+                            <p style="margin-top: 0.5rem;">Di luar model ML, sistem menerapkan aturan absolut: jika
+                                <strong style="color:var(--danger);">kehadiran &lt; 75%</strong>, mahasiswa otomatis
+                                dilabeli <strong style="color:var(--danger);">Risiko Tinggi</strong> sesuai standar
+                                akademik perguruan tinggi.
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="glass-card">
+                            <h3 style="margin-bottom: 0.75rem;">Struktur Decision Tree (Simplifikasi)</h3>
+                            <div class="code-block"><span class="comment">// Decision Tree Depth-4</span>
+                                <span class="keyword">if</span> (sks_lulus &lt;= <span class="number">2.5</span>) {
+                                <span class="keyword">if</span> (umur &lt;= <span class="number">24.5</span>) {
+                                <span class="keyword">if</span> (lunas_spp === <span class="number">0</span>) {
+                                <span class="keyword">return</span> <span class="string">"Dropout: 87% - 95%"</span>;
+                                } <span class="keyword">else</span> {
+                                <span class="keyword">return</span> sks &lt;= <span class="number">1.5</span>
+                                ? <span class="string">"Dropout: 66%"</span>
+                                : <span class="string">"Dropout: 41%"</span>;
+                                }
+                                } <span class="keyword">else</span> {
+                                <span class="keyword">return</span> beasiswa === <span class="number">0</span>
+                                ? <span class="string">"Dropout: 91% - 99%"</span>
+                                : <span class="string">"Dropout: 20% - 90%"</span>;
+                                }
+                                } <span class="keyword">else</span> {
+                                <span class="keyword">if</span> (lunas_spp === <span class="number">0</span>) {
+                                <span class="keyword">return</span> ipk &lt;= <span class="number">2.59</span>
+                                ? <span class="string">"Dropout: 61% - 90%"</span>
+                                : <span class="string">"Dropout: 35%"</span>;
+                                } <span class="keyword">else</span> {
+                                <span class="keyword">return</span> <span class="string">"Dropout: 6% - 21%"</span>;
+                                }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 6: ARSITEKTUR SISTEM ===== -->
+        <div class="slide" data-slide="5">
+            <div class="slide-inner">
+                <div>
+                    <div class="slide-tag">
+                        <span class="tag-dot"></span>
+                        Arsitektur Sistem
+                    </div>
+                    <h1 class="slide-title">Arsitektur & Teknologi</h1>
+                </div>
+                <div class="cards-grid-2">
+                    <div>
+                        <h2 class="section-title" style="font-size:1.1rem; margin-bottom: 1rem;">Arsitektur 3-Tier</h2>
+                        <div class="arch-stack">
+                            <div class="arch-layer">
+                                <span class="layer-label" style="color:var(--accent-bright);">Frontend</span>
+                                <div class="layer-items">
+                                    <span>HTML5</span>
+                                    <span>CSS3</span>
+                                    <span>JavaScript</span>
+                                    <span>Chart.js</span>
+                                </div>
+                            </div>
+                            <div class="arch-connector">↕</div>
+                            <div class="arch-layer">
+                                <span class="layer-label" style="color:var(--warning);">Backend</span>
+                                <div class="layer-items">
+                                    <span>Python Flask</span>
+                                    <span>REST API</span>
+                                </div>
+                            </div>
+                            <div class="arch-connector">↕</div>
+                            <div class="arch-layer">
+                                <span class="layer-label" style="color:var(--success);">Database</span>
+                                <div class="layer-items">
+                                    <span>SQLite</span>
+                                    <span>CRUD Operations</span>
+                                </div>
+                            </div>
+                            <div class="arch-connector">↕</div>
+                            <div class="arch-layer">
+                                <span class="layer-label" style="color:var(--danger);">ML Engine</span>
+                                <div class="layer-items">
+                                    <span>scikit-learn</span>
+                                    <span>Decision Tree</span>
+                                    <span>Auto-Export JS</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h2 class="section-title" style="font-size:1.1rem; margin-bottom: 1rem;">Alur Kerja Sistem</h2>
+                        <div class="flow-row" style="flex-direction: column; align-items: stretch; gap: 8px;">
+                            <div class="flow-step"><span class="step-num">STEP 1</span>Training model Decision Tree
+                                (Python)</div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="step-num">STEP 2</span>Auto-export aturan ke JavaScript
+                            </div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="step-num">STEP 3</span>User mengisi form prediksi di
+                                browser</div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="step-num">STEP 4</span>Prediksi real-time di client-side
+                                (JS)</div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="step-num">STEP 5</span>Tampilkan hasil + rekomendasi
+                                tindakan</div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="step-num">STEP 6</span>Simpan ke database SQLite via
+                                Flask API</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 7: DEMO — DASHBOARD ===== -->
+        <div class="slide" data-slide="6">
+            <div class="slide-inner two-col">
+                <div>
+                    <div class="slide-tag">
+                        <span class="tag-dot"></span>
+                        Demo Aplikasi
+                    </div>
+                    <h1 class="slide-title">Dashboard<br>Overview</h1>
+                    <p class="subtitle">Halaman utama menampilkan ringkasan KPI (Total Mahasiswa, Risiko
+                        Tinggi/Sedang/Rendah), grafik distribusi risiko, scatter plot IPK vs Kehadiran, dan daftar
+                        mahasiswa berisiko tinggi.</p>
+                    <ul class="feature-list" style="margin-top: 1rem;">
+                        <li><span class="bullet">📊</span><span><strong>4 KPI Cards</strong> — Statistik
+                                real-time</span></li>
+                        <li><span class="bullet">🍩</span><span><strong>Doughnut Chart</strong> — Distribusi
+                                risiko</span></li>
+                        <li><span class="bullet">📈</span><span><strong>Scatter Chart</strong> — IPK vs Kehadiran</span>
+                        </li>
+                        <li><span class="bullet">⚡</span><span><strong>Top 5 Risk Table</strong> — Prioritas
+                                penanganan</span></li>
+                    </ul>
+                </div>
+                <div class="screenshot-frame">
+                    <img src="img_dashboard.png" alt="Dashboard Overview" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 8: DEMO — PREDIKSI ===== -->
+        <div class="slide" data-slide="7">
+            <div class="slide-inner two-col">
+                <div class="screenshot-frame">
+                    <img src="img_predict.png" alt="Halaman Prediksi" loading="lazy">
+                </div>
+                <div>
+                    <div class="slide-tag">
+                        <span class="tag-dot"></span>
+                        Demo Aplikasi
+                    </div>
+                    <h1 class="slide-title">Formulir<br>Prediksi</h1>
+                    <p class="subtitle">Pengguna memasukkan data akademik mahasiswa, lalu sistem langsung memprediksi
+                        probabilitas dropout dan menampilkan diagnosis penyebab serta rekomendasi tindakan.</p>
+                    <ul class="feature-list" style="margin-top: 1rem;">
+                        <li><span class="bullet">📝</span><span><strong>Input 7 Parameter</strong> — Nama, NIM, IPK,
+                                Unit, Kehadiran, SPP, Beasiswa</span></li>
+                        <li><span class="bullet">🎯</span><span><strong>Risk Meter</strong> — Visualisasi level
+                                risiko</span></li>
+                        <li><span class="bullet">🔍</span><span><strong>Diagnosis</strong> — Penyebab utama
+                                risiko</span></li>
+                        <li><span class="bullet">💡</span><span><strong>Action Plan</strong> — Rekomendasi
+                                tindakan</span></li>
+                        <li><span class="bullet">💾</span><span><strong>Simpan ke DB</strong> — Persistensi data</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 9: DEMO — DATABASE ===== -->
+        <div class="slide" data-slide="8">
+            <div class="slide-inner two-col">
+                <div>
+                    <div class="slide-tag">
+                        <span class="tag-dot"></span>
+                        Demo Aplikasi
+                    </div>
+                    <h1 class="slide-title">Database<br>Mahasiswa</h1>
+                    <p class="subtitle">Halaman pengelolaan data mahasiswa dengan fitur pencarian, filter berdasarkan
+                        kategori risiko, serta aksi detail rekomendasi dan hapus per-mahasiswa.</p>
+                    <ul class="feature-list" style="margin-top: 1rem;">
+                        <li><span class="bullet">🔎</span><span><strong>Search & Filter</strong> — Cari nama/NIM, filter
+                                risiko</span></li>
+                        <li><span class="bullet">📋</span><span><strong>Tabel Interaktif</strong> — CRUD data
+                                mahasiswa</span></li>
+                        <li><span class="bullet">👁️</span><span><strong>Detail Modal</strong> — Lihat rekomendasi DSS
+                                per-mahasiswa</span></li>
+                        <li><span class="bullet">🔄</span><span><strong>Reset Data</strong> — Kembalikan ke data
+                                default</span></li>
+                    </ul>
+                </div>
+                <div class="screenshot-frame">
+                    <img src="img_students.png" alt="Database Mahasiswa" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 10: DEMO — LOGIKA SISTEM ===== -->
+        <div class="slide" data-slide="9">
+            <div class="slide-inner two-col">
+                <div class="screenshot-frame">
+                    <img src="img_rules.png" alt="Logika Sistem" loading="lazy">
+                </div>
+                <div>
+                    <div class="slide-tag">
+                        <span class="tag-dot"></span>
+                        Demo Aplikasi
+                    </div>
+                    <h1 class="slide-title">Logika<br>Sistem</h1>
+                    <p class="subtitle">Halaman transparansi yang menjelaskan secara detail bagaimana sistem membuat
+                        keputusan, termasuk visualisasi kode Decision Tree dan penjelasan setiap fitur yang digunakan.
+                    </p>
+                    <ul class="feature-list" style="margin-top: 1rem;">
+                        <li><span class="bullet">🌳</span><span><strong>Decision Tree Rules</strong> — Struktur
+                                percabangan</span></li>
+                        <li><span class="bullet">📖</span><span><strong>Penjelasan Fitur</strong> — Deskripsi 5 variabel
+                                input</span></li>
+                        <li><span class="bullet">⚠️</span><span><strong>Hard Rule</strong> — Batas kehadiran 75%</span>
+                        </li>
+                        <li><span class="bullet">🧠</span><span><strong>Explainability</strong> — Transparansi AI</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 11: HASIL & EVALUASI ===== -->
+        <div class="slide" data-slide="10">
+            <div class="slide-inner">
+                <div>
+                    <div class="slide-tag">
+                        <span class="tag-dot"></span>
+                        Hasil & Evaluasi
+                    </div>
+                    <h1 class="slide-title">Hasil Pengujian & Evaluasi</h1>
+                </div>
+                <div class="cards-grid">
+                    <div class="glass-card" style="text-align:center;">
+                        <div class="big-number"
+                            style="background: linear-gradient(135deg, #34d399, #3b82f6); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">
+                            87.23%</div>
+                        <h3>Akurasi Model</h3>
+                        <p>Diuji pada 20% data testing dengan stratified split</p>
+                    </div>
+                    <div class="glass-card" style="text-align:center;">
+                        <div class="big-number" style="color:var(--accent-bright);">4,424</div>
+                        <h3>Total Data</h3>
+                        <p>Record mahasiswa dari dataset UCI untuk training</p>
+                    </div>
+                    <div class="glass-card" style="text-align:center;">
+                        <div class="big-number" style="color:var(--warning);">5</div>
+                        <h3>Fitur Input</h3>
+                        <p>IPK, Unit Lulus, SPP, Beasiswa, Umur + Hard Rule Kehadiran</p>
+                    </div>
+                </div>
+                <div class="cards-grid-2" style="margin-top: 1rem;">
+                    <div class="glass-card">
+                        <h3 style="color:var(--success);">✅ Kelebihan Sistem</h3>
+                        <ul class="feature-list" style="margin-top: 0.75rem;">
+                            <li><span class="bullet">✓</span><span>Prediksi real-time tanpa waktu tunggu
+                                    (client-side)</span></li>
+                            <li><span class="bullet">✓</span><span>Rekomendasi tindakan spesifik per kategori
+                                    risiko</span></li>
+                            <li><span class="bullet">✓</span><span>Dashboard interaktif dengan grafik visual</span></li>
+                            <li><span class="bullet">✓</span><span>Logika transparan & explainable AI</span></li>
+                        </ul>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="color:var(--warning);"> Saran Pengembangan ke Depan</h3>
+                        <ul class="feature-list" style="margin-top: 0.75rem;">
+                            <li><span class="bullet">→</span><span>Integrasi data real dari SIAKAD kampus</span></li>
+                            <li><span class="bullet">→</span><span>Eksperimen dengan Random Forest / XGBoost</span></li>
+                            <li><span class="bullet">→</span><span>Notifikasi email/WhatsApp otomatis</span></li>
+                            <li><span class="bullet">→</span><span>Role-based access (Dosen Wali, Kaprodi, Admin)</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 12: TERIMA KASIH ===== -->
+        <div class="slide hero-slide" data-slide="11">
+            <div class="glow-orb purple"></div>
+            <div class="glow-orb blue"></div>
+            <div class="slide-inner center">
+                <div class="thankyou-icon">🎓</div>
+                <h1 class="hero-title">Terima Kasih</h1>
+                <div class="sep center" style="margin: 1rem auto;"></div>
+                <p class="subtitle center">Demikian presentasi Sistem Pendukung Keputusan Prediksi Risiko Drop Out
+                    Mahasiswa.<br>Kami siap menerima pertanyaan dan masukan.</p>
+                <p class="small-text"
+                    style="margin-top: 2rem; font-size: 1.2rem; color: var(--accent-bright); font-weight: 700;">— Sesi
+                    Tanya Jawab —</p>
+            </div>
+        </div>
+
+    </div>
+    <!-- SLIDES END -->
+
+    <!-- =========================================
+         JAVASCRIPT — SLIDE ENGINE
+         ========================================= -->
+    <script>
+        (function () {
+            "use strict";
+
+            const slides = document.querySelectorAll(".slide");
+            const totalSlides = slides.length;
+            let current = 0;
+
+            const progressBar = document.getElementById("progressBar");
+            const slideCounter = document.getElementById("slideCounter");
+            const dotContainer = document.getElementById("dotIndicators");
+            const btnPrev = document.getElementById("btnPrev");
+            const btnNext = document.getElementById("btnNext");
+            const btnFullscreen = document.getElementById("btnFullscreen");
+
+            // Create dots
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement("span");
+                dot.className = "dot" + (i === 0 ? " active" : "");
+                dot.addEventListener("click", () => goTo(i));
+                dotContainer.appendChild(dot);
+            }
+
+            function updateUI() {
+                // Update progress
+                const progress = ((current + 1) / totalSlides) * 100;
+                progressBar.style.width = progress + "%";
+
+                // Update counter
+                const num = String(current + 1).padStart(2, "0");
+                const total = String(totalSlides).padStart(2, "0");
+                slideCounter.textContent = `${num} / ${total}`;
+
+                // Update dots
+                const dots = dotContainer.querySelectorAll(".dot");
+                dots.forEach((d, i) => d.classList.toggle("active", i === current));
+
+                // Update buttons
+                btnPrev.disabled = current === 0;
+                btnNext.disabled = current === totalSlides - 1;
+            }
+
+            function goTo(index) {
+                if (index < 0 || index >= totalSlides || index === current) return;
+
+                const isForward = index > current;
+                const oldSlide = slides[current];
+                const newSlide = slides[index];
+
+                // 1. Animate old slide OUT
+                oldSlide.classList.remove("active");
+                oldSlide.style.transition = "opacity 0.5s ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)";
+                oldSlide.style.opacity = "0";
+                oldSlide.style.transform = isForward ? "translateX(-60px)" : "translateX(60px)";
+
+                // Clean up old slide after animation
+                setTimeout(() => {
+                    oldSlide.style.transition = "";
+                    oldSlide.style.transform = "";
+                    oldSlide.style.opacity = "";
+                }, 550);
+
+                // 2. Position new slide at starting point (NO transition)
+                newSlide.style.transition = "none";
+                newSlide.style.opacity = "0";
+                newSlide.style.transform = isForward ? "translateX(60px)" : "translateX(-60px)";
+
+                // Force reflow so browser registers the starting position
+                void newSlide.offsetWidth;
+
+                // 3. Animate new slide IN
+                newSlide.style.transition = "opacity 0.5s ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)";
+                newSlide.classList.add("active");
+                newSlide.style.opacity = "1";
+                newSlide.style.transform = "translateX(0)";
+
+                // Clean up inline styles after animation completes
+                setTimeout(() => {
+                    newSlide.style.transition = "";
+                    newSlide.style.transform = "";
+                    newSlide.style.opacity = "";
+                }, 550);
+
+                current = index;
+                updateUI();
+            }
+
+            function next() { goTo(current + 1); }
+            function prev() { goTo(current - 1); }
+
+            // Keyboard navigation
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+                    e.preventDefault();
+                    next();
+                } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+                    e.preventDefault();
+                    prev();
+                } else if (e.key === "Home") {
+                    e.preventDefault();
+                    goTo(0);
+                } else if (e.key === "End") {
+                    e.preventDefault();
+                    goTo(totalSlides - 1);
+                } else if (e.key === "f" || e.key === "F") {
+                    toggleFullscreen();
+                }
+            });
+
+            // Button events
+            btnPrev.addEventListener("click", prev);
+            btnNext.addEventListener("click", next);
+            btnFullscreen.addEventListener("click", toggleFullscreen);
+
+            function toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+
+            // Touch swipe
+            let touchStartX = 0;
+            document.addEventListener("touchstart", (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+
+            document.addEventListener("touchend", (e) => {
+                const diff = touchStartX - e.changedTouches[0].screenX;
+                if (Math.abs(diff) > 50) {
+                    if (diff > 0) next();
+                    else prev();
+                }
+            });
+
+            updateUI();
+        })();
+    </script>
+</body>
+
+</html>
